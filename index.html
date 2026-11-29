@@ -27,10 +27,10 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:#1b1d1f}
-body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:var(--sys);color:var(--ink);overflow:hidden;height:100svh;background:transparent}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:var(--sys);color:var(--ink);overflow:hidden;height:100%;background:transparent}
 button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 a{-webkit-tap-highlight-color:transparent}
-.view{position:fixed;inset:0;height:100svh;overflow:hidden;z-index:2}
+.view{position:fixed;inset:0;height:100%;overflow:hidden;z-index:2}
 .wrap{position:relative;height:100%;max-width:480px;margin:0 auto}
 
 /* ロード画面: 赤い数字が増えていくアイコン */
@@ -300,6 +300,7 @@ a{-webkit-tap-highlight-color:transparent}
 /* 背の低い画面: 広告の場所のため、問診票の下の2行を畳む */
 @media (max-height:660px){.fq{display:none}}
 @media (max-height:660px){#paper{padding:10px 14px 8px}#paper h1{font-size:min(7vw,26px);margin:6px 0 4px}#paper h1 small{margin-bottom:2px}.fr{padding:3px 2px 2px}.fr b{font-size:15px}#board{padding:22px 10px 10px}}
+html{height:100%}
 </style>
 </head>
 <body>
