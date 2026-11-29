@@ -449,7 +449,7 @@ function renderReport() {
   const rep = $('#report'); rep.innerHTML = tmp.firstChild.innerHTML
   rep.classList.remove('in'); void rep.offsetWidth; rep.classList.add('in')
   requestAnimationFrame(() => drawWave(rep.querySelector('canvas'), R.secs))
-  $('#bAgain').textContent = u.again; $('#bPost').textContent = u.post
+  $('#bAgain').textContent = u.again; $('#bPost').setAttribute('aria-label', u.post)
 }
 // 心電図ふうの波形。通知や仕掛けのたびに小さく跳ね、触った瞬間に振り切れる
 function drawWave(c, secs, fake) {
