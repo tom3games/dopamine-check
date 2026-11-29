@@ -84,7 +84,7 @@ function buildTitle() {
     `<div class="fr"><span>${u.fTime}</span><b>${u.vTime}</b></div>` +
     `<div class="fq"><i class="on"></i>${u.q1}</div><div class="fq"><i class="on"></i>${u.q2}</div><div class="fq x"><i class="on"></i>${u.q3}</div><div class="fq x"><i></i>${u.q4}</div>`
   $('#signL').textContent = lang === 'ja' ? '受付' : 'DESK'; { const m = lang === 'ja' ? 'ただいま診断中です　しばらくお待ちください　　' : 'Testing in progress. Please wait.　　'; $('#signT').textContent = m + m }
-  $('#bStart').textContent = u.start; $('#bHow').textContent = u.how
+  $('#bStart').textContent = u.start; $('#bHow').setAttribute('aria-label', u.how)
   $('#bLang').textContent = lang === 'ja' ? 'EN' : '日本語'
   $('#loadTxt').textContent = u.load
 }
