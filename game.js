@@ -449,7 +449,7 @@ function renderReport() {
   const rep = $('#report'); rep.innerHTML = tmp.firstChild.innerHTML
   rep.classList.remove('in'); void rep.offsetWidth; rep.classList.add('in')
   requestAnimationFrame(() => drawWave(rep.querySelector('canvas'), R.secs))
-  $('#bAgain').textContent = u.again; $('#bSave').textContent = u.save; $('#bPost').textContent = u.post
+  $('#bAgain').textContent = u.again; $('#bPost').textContent = u.post
 }
 // 心電図ふうの波形。通知や仕掛けのたびに小さく跳ね、触った瞬間に振り切れる
 function drawWave(c, secs, fake) {
@@ -518,15 +518,6 @@ function wrapText(x, s, X, Y, maxW, lh, maxL) {
   for (const ch of parts) { if (x.measureText(line + ch).width > maxW) { if (n === maxL - 1) { x.fillText(line.replace(/.$/, '...'), X, Y + n * lh); return } x.fillText(line, X, Y + n * lh); n++; line = '' } line += ch }
   x.fillText(line, X, Y + n * lh)
 }
-async function saveCard() {
-  const c = drawCard()
-  if (window.TM) TM.share('save')
-  const blob = await new Promise(r => c.toBlob(r, 'image/png'))
-  if (!blob) return
-  const file = new File([blob], 'dopamine-check.png', { type: 'image/png' })
-  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return } } catch (e) { if (e && e.name === 'AbortError') return }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dopamine-check.png'; document.body.appendChild(a); a.click(); a.remove()
-}
 function postX() {
   const R = G.lost, u = T()
   if (window.TM) TM.share('x')
@@ -550,7 +541,6 @@ $('#howClose').addEventListener('click', () => { $('#how').hidden = true })
 $('#bLang').addEventListener('click', () => { lang = lang === 'ja' ? 'en' : 'ja'; try { localStorage.setItem('dc_lang', lang) } catch (e) {} buildTitle(); buildHow(); if (G.scene === 'end') renderReport() })
 $('#bMute').addEventListener('click', () => { Snd.init(); toggleMute() })
 $('#bAgain').addEventListener('click', () => { Snd.play('ok', { vol: 0.6 }); startGame() })
-$('#bSave').addEventListener('click', saveCard)
 $('#bPost').addEventListener('click', postX)
 addEventListener('resize', () => { if (G.scene === 'play') { fitHome(); layoutBanners() } })
 // 画面を離れたら（本物のスマホを見に行ったら）そこで終わり
