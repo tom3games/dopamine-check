@@ -5,8 +5,17 @@ const $ = s => document.querySelector(s)
 const STEP = 1 / 60
 const END = 300
 const D = window.DATA
+// 言語: ?lang=ko|en|ja → 保存値 → 端末の言語（ja→ja、ko→ko、他は en）
+const LANGS = ['ja', 'en', 'ko'], LANG_LABEL = { ja: 'JA', en: 'EN', ko: '한국' }
 let lang = 'ja'
-try { lang = localStorage.getItem('dc_lang') || ((navigator.language || 'ja').toLowerCase().startsWith('ja') ? 'ja' : 'en') } catch (e) { lang = (navigator.language || 'ja').toLowerCase().startsWith('ja') ? 'ja' : 'en' }
+{
+  const q = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2); let sv = null
+  try { sv = localStorage.getItem('dc_lang') } catch (e) {}
+  const n = (navigator.language || 'ja').toLowerCase()
+  lang = LANGS.includes(q) ? q : LANGS.includes(sv) ? sv : n.startsWith('ja') ? 'ja' : n.startsWith('ko') ? 'ko' : 'en'
+}
+const t3 = (ja, en, ko) => lang === 'ja' ? ja : lang === 'ko' ? ko : en
+const qt = x => lang === 'ko' ? '“' + x + '”' : '「' + x + '」'
 const T = () => D.UI[lang]
 let seed = (Date.now() % 2147483646) + 1
 const rnd = () => (seed = seed * 16807 % 2147483647, (seed - 1) / 2147483646)
@@ -74,7 +83,8 @@ function fill(s) { return s.replace(/\{n\}/g, G.name).replace(/\{o\}/g, G.oshi) 
 function buildTitle() {
   const u = T()
   document.documentElement.lang = lang
-  document.title = lang === 'ja' ? 'ドーパミン中毒診断｜スマホ依存度が秒数でわかるゲーム' : 'Dopamine Addiction Test'
+  document.title = t3('ドーパミン中毒診断｜スマホ依存度が秒数でわかるゲーム', 'Dopamine Addiction Test', '도파민 중독 진단｜스마트폰 의존도를 초 단위로 알려 주는 게임')
+  if (lang === 'ko' && document.fonts && document.fonts.load) ['400 30px "Gothic A1"', '700 30px "Gothic A1"', '900 30px "Gothic A1"', '800 30px "Nanum Myeongjo"'].forEach(f => document.fonts.load(f, '가').catch(() => {}))
   const best = store.get('best', null)
   const d = new Date()
   $('#paper').innerHTML = `<div class="fh"><span>${u.form}</span><span>${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}</span></div>` +
@@ -83,9 +93,9 @@ function buildTitle() {
     `<div class="fr"><span>${u.fBest}</span><b>${best == null ? u.vNone : fmtS(best) + u.sec}</b></div>` +
     `<div class="fr"><span>${u.fTime}</span><b>${u.vTime}</b></div>` +
     `<div class="fq"><i class="on"></i>${u.q1}</div><div class="fq"><i class="on"></i>${u.q2}</div><div class="fq x"><i class="on"></i>${u.q3}</div><div class="fq x"><i></i>${u.q4}</div>`
-  $('#signL').textContent = lang === 'ja' ? '受付' : 'DESK'; { const m = lang === 'ja' ? 'ただいま診断中です　しばらくお待ちください　　' : 'Testing in progress. Please wait.　　'; $('#signT').textContent = m + m }
+  $('#signL').textContent = t3('受付', 'DESK', '접수'); { const m = t3('ただいま診断中です　しばらくお待ちください　　', 'Testing in progress. Please wait.　　', '지금 진단 중입니다　잠시 기다려 주세요　　'); $('#signT').textContent = m + m }
   $('#bStart').textContent = u.start; $('#bHow').setAttribute('aria-label', u.how)
-  $('#bLang').textContent = lang === 'ja' ? 'EN' : '日本語'
+  $('#bLang').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>' + LANG_LABEL[lang]; document.querySelectorAll('#langMenu [data-l]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.l === lang)))
   $('#loadTxt').textContent = u.load
 }
 function buildHow() {
@@ -103,10 +113,10 @@ function buildHome() {
   $('#wall').innerHTML = WALL
   grid.innerHTML = D.GRID.map(a => iconHTML(a)).join('')
   dock.innerHTML = D.DOCK.map(a => iconHTML(a, true)).join('')
-  const d = new Date(), wd = lang === 'ja' ? '日月火水木金土'[d.getDay()] : ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][d.getDay()]
+  const d = new Date(), wd = lang === 'ko' ? '일월화수목금토'[d.getDay()] : lang === 'ja' ? '日月火水木金土'[d.getDay()] : ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][d.getDay()]
   for (const e of document.querySelectorAll('.cw')) e.textContent = wd
   for (const e of document.querySelectorAll('.cd')) e.textContent = d.getDate()
-  $('#wDate').textContent = lang === 'ja' ? `${d.getMonth() + 1}月${d.getDate()}日 ${wd}曜日` : `${wd} ${d.getMonth() + 1}/${d.getDate()}`
+  $('#wDate').textContent = t3(`${d.getMonth() + 1}月${d.getDate()}日 ${wd}曜日`, `${wd} ${d.getMonth() + 1}/${d.getDate()}`, `${d.getMonth() + 1}월 ${d.getDate()}일 ${wd}요일`)
   $('#wPlace').textContent = T().weatherWhere; $('#wSky').textContent = T().sunny
   fitHome()
 }
@@ -210,7 +220,7 @@ function gag(g) {
   const u = T()
   G.log.push([G.t, 'g:' + g]); G.spikes.push([G.t, 2.5])
   if (g !== 'dim' && G.gag.dim > 0) { G.gag.dim = 0; G.gag.dimIn = 0; $('#dimOv').hidden = true }
-  if (g === 'hima' || g === 'hima2') { const h = $('#hima'); h.textContent = g === 'hima' ? u.hima : (lang === 'ja' ? 'まだ暇ですか？' : 'Still bored?'); h.hidden = false; G.gag.hima = 6; Snd.play('pop', { vol: 0.6 }) }
+  if (g === 'hima' || g === 'hima2') { const h = $('#hima'); h.textContent = g === 'hima' ? u.hima : t3('まだ暇ですか？', 'Still bored?', '아직도 한가하세요?'); h.hidden = false; G.gag.hima = 6; Snd.play('pop', { vol: 0.6 }) }
   if (g === 'off') { sheet(u.offH, u.offB, u.offY, 'off', u.offN, 'later'); G.gag.sheet = 8 }
   if (g === 'update') { sheet(u.upH, u.upB, u.upY, 'upnow', u.upN, 'upnight'); G.gag.sheet = 8 }
   if (g === 'ad') { $('#adArt').innerHTML = AD_ART; $('#adH').textContent = u.adH; $('#adS').textContent = u.adS; $('#ad .x').textContent = u.adClose + ' ×'; $('#ad').hidden = false; G.gag.ad = 9; G.gag.adCnt = 5; Snd.play('pop', { vol: 0.8 }) }
@@ -260,7 +270,7 @@ function addCrack() {
 function showFake() {
   const e = $('#fakeEnd'), u = T(), s = G.t - 2.4
   e.innerHTML = reportHTML({ secs: s, tier: D.TIERS[7], got: u.fakeGot, sub: '', ignored: G.ignored, fake: true }) +
-    `<div class="endBtns"><button class="again">${u.again}</button><div class="row2"><button>${u.save}</button><button>${u.post}</button></div></div><div class="fc"><i>${lang === 'ja' ? 'EN' : '日本語'}</i><i><svg viewBox="0 0 24 24" fill="#f2f4f2" width="20" height="20" style="vertical-align:middle"><path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M15 8.5a5 5 0 0 1 0 7v-2.2a2.6 2.6 0 0 0 0-2.6zM17 5a9 9 0 0 1 0 14v-2.4a6.6 6.6 0 0 0 0-9.2z"/></svg></i></div>`
+    `<div class="endBtns"><button class="again">${u.again}</button><div class="row2"><button>${u.save}</button><button>${u.post}</button></div></div><div class="fc"><i>${LANG_LABEL[lang]}</i><i><svg viewBox="0 0 24 24" fill="#f2f4f2" width="20" height="20" style="vertical-align:middle"><path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M15 8.5a5 5 0 0 1 0 7v-2.2a2.6 2.6 0 0 0 0-2.6zM17 5a9 9 0 0 1 0 14v-2.4a6.6 6.6 0 0 0 0-9.2z"/></svg></i></div>`
   e.hidden = false
   const rep = e.querySelector('.rep'); rep.classList.add('in')
   drawWave(e.querySelector('canvas'), s, true)
@@ -353,7 +363,7 @@ function render() {
   const sx = String(ss).padStart(2, '0'); if ($('#wSec').textContent !== sx) $('#wSec').textContent = sx
   const p = Math.round(G.battPct), pe = $('#sPct'); if (pe.textContent !== p + '%') { pe.textContent = p + '%'; $('#sFill').style.width = p + '%'; $('#sBatt').classList.toggle('low', p <= 20) }
   let wi = 0; for (let i = 0; i < D.WAIT.length; i++) if (G.t >= D.WAIT[i][0]) wi = i
-  if (wi !== G.waitI) { G.waitI = wi; $('#waitT').textContent = D.WAIT[wi][lang === 'ja' ? 1 : 2] }
+  if (wi !== G.waitI) { G.waitI = wi; $('#waitT').textContent = lang === 'ko' ? (DCKO[D.WAIT[wi][1]] ?? D.WAIT[wi][2]) : D.WAIT[wi][lang === 'ja' ? 1 : 2] }
 }
 
 // ---- 触った（負け）
@@ -371,25 +381,25 @@ function lose(k, el, x, y) {
     if (bn && bn._n) {
       const n = bn._n; bn0 = n; app = n.app; cat = n.cat
       from = n.from ? (typeof n.from === 'string' ? fill(n.from) : n.from[lang]) : ''
-      label = (from ? from + (lang === 'ja' ? '：' : ': ') : '') + fill(n[lang][0])
+      label = (from ? from + t3('：', ': ', ': ') : '') + fill(n[lang][0])
       h = fill(n[lang][1][0]); b = fill(n[lang][1][1]); sub = b
       style = n.app === 'talk' ? 'chat' : n.k === 'photo' || n.k === 'r_sns' ? 'photo' : 'card'
     } else if (k.startsWith('icon:') || k === 'weather') {
       app = k === 'weather' ? 'weather' : k.slice(5); cat = 'app'
       const c = G.counts[app] || 0
-      label = lang === 'ja' ? `「${appName(app)}」のアイコン` : `The ${appName(app)} icon`
-      h = appName(app); b = c ? (lang === 'ja' ? `未読 ${c.toLocaleString()}件` : `${c.toLocaleString()} unread`) : (lang === 'ja' ? '未読 0件' : '0 unread')
+      label = t3(`「${appName(app)}」のアイコン`, `The ${appName(app)} icon`, `“${appName(app)}” 아이콘`)
+      h = appName(app); b = c ? t3(`未読 ${c.toLocaleString()}件`, `${c.toLocaleString()} unread`, `안 읽음 ${c.toLocaleString()}건`) : t3('未読 0件', '0 unread', '안 읽음 0건')
       sub = b; k = 'icon'
     } else {
       const tr = D.TRAP[k] || D.TRAP.empty
       if (!D.TRAP[k]) k = 'empty'
       app = tr.app || 'set'; cat = tr.cat
-      h = tr[lang][0]; b = tr[lang][1]; sub = h + (lang === 'ja' ? (/^[がをにとで]/.test(b) ? '' : '　') : ' ') + b
+      h = tr[lang][0]; b = tr[lang][1]; sub = h + (lang === 'ja' ? (/^[がをにとで]/.test(b) ? '' : '　') : lang === 'ko' ? (/^(라는|는|를|가|인|에|을|이었|으로)/.test(b) ? ' ' : ' ') : ' ') + b
       const src = el && el.closest && el.closest('[data-k]')
       const txt = src && src !== phone && src.id !== 'fakeEnd' && src.id !== 'dimOv' && src.id !== 'black' && src.id !== 'call' ? src.textContent.trim().replace(/\s+/g, ' ') : ''
       const ja = lang === 'ja', shH = $('#shH').textContent
-      label = { empty: ja ? '何もない所' : 'Nothing at all', hima: ja ? 'おてんきの「暇ですか？」' : 'Weather asking "Bored?"', ad: ja ? `広告「${u.adH}」` : `The ad "${u.adH}"`, later: `「${shH}」${ja ? 'の' : ': '}「${txt}」`, upnow: `「${shH}」${ja ? 'の' : ': '}「${txt}」`, upnight: `「${shH}」${ja ? 'の' : ': '}「${txt}」`, sbar: lang === 'ja' ? '画面の上の端' : 'The top edge', clock: lang === 'ja' ? '時計' : 'The clock', fake: lang === 'ja' ? '診断結果（にせもの）' : 'The test result (fake)', dim: lang === 'ja' ? '暗くなった画面' : 'The dimmed screen', black: lang === 'ja' ? '電池の切れた画面' : 'The dead screen', callyes: lang === 'ja' ? '非通知の電話' : 'A call from Unknown', badge: lang === 'ja' ? '落ちてきた赤い数字' : 'A fallen red badge' }[k] || (txt ? `「${txt.slice(0, 22)}」` : k)
-      if (k === 'callno') label = lang === 'ja' ? '非通知の電話の「拒否」' : '"Decline" on the Unknown call'
+      label = { empty: t3('何もない所', 'Nothing at all', '아무것도 없는 곳'), hima: t3('おてんきの「暇ですか？」', 'Weather asking "Bored?"', '날씨 앱의 “한가하세요?”'), ad: t3(`広告「${u.adH}」`, `The ad "${u.adH}"`, `광고 “${u.adH}”`), later: `${qt(shH)}${t3('の', ': ', ': ')}${qt(txt)}`, upnow: `${qt(shH)}${t3('の', ': ', ': ')}${qt(txt)}`, upnight: `${qt(shH)}${t3('の', ': ', ': ')}${qt(txt)}`, sbar: t3('画面の上の端', 'The top edge', '화면 위쪽 가장자리'), clock: t3('時計', 'The clock', '시계'), fake: t3('診断結果（にせもの）', 'The test result (fake)', '진단 결과(가짜)'), dim: t3('暗くなった画面', 'The dimmed screen', '어두워진 화면'), black: t3('電池の切れた画面', 'The dead screen', '배터리가 나간 화면'), callyes: t3('非通知の電話', 'A call from Unknown', '발신자 표시 제한 전화'), badge: t3('落ちてきた赤い数字', 'A fallen red badge', '떨어진 빨간 숫자') }[k] || (txt ? qt(txt.slice(0, 22)) : k)
+      if (k === 'callno') label = t3('非通知の電話の「拒否」', '"Decline" on the Unknown call', '발신자 표시 제한 전화의 “거부”')
     }
   }
   G.lost = { k, secs, label, sub, cat }
@@ -406,8 +416,8 @@ function lose(k, el, x, y) {
   const o = $('#openApp'), pr = phone.getBoundingClientRect()
   o.style.setProperty('--ox', ((x == null ? pr.width / 2 : x - pr.left) | 0) + 'px'); o.style.setProperty('--oy', ((y == null ? pr.height / 2 : y - pr.top) | 0) + 'px')
   let body = ''
-  const exp = G.lost.label && k !== 'empty' ? `<div class="exp"><small>${lang === 'ja' ? '開いたもの' : 'You opened'}</small>${esc(G.lost.label)}</div>` : ''
-  if (style === 'chat') body = `<div class="chat"><span class="nm">${esc(from || h)}</span><div class="bu">${esc(fill(bn0 ? bn0[lang][0] : ''))}</div><div class="bu pay">${esc(b)}</div>${/既読|Seen/.test(h) ? `<span class="seen pay">${esc(h)}</span>` : ''}</div>`
+  const exp = G.lost.label && k !== 'empty' ? `<div class="exp"><small>${t3('開いたもの', 'You opened', '연 것')}</small>${esc(G.lost.label)}</div>` : ''
+  if (style === 'chat') body = `<div class="chat"><span class="nm">${esc(from || h)}</span><div class="bu">${esc(fill(bn0 ? bn0[lang][0] : ''))}</div><div class="bu pay">${esc(b)}</div>${/既読|Seen|읽음/.test(h) ? `<span class="seen pay">${esc(h)}</span>` : ''}</div>`
   else if (style === 'photo') body = `${exp}<div class="photo pay">${THUMB}</div><p class="big pay">${esc(b)}</p>`
   else body = `${exp}<span class="bigi" style="${appBg(app)}">${glyph(app)}</span><p class="small pay">${esc(h)}</p><p class="big pay">${esc(b)}</p>`
   o.innerHTML = `<div class="oh" style="${appBg(app)};${D.APPS[app].c[0] === '#ffffff' || D.APPS[app].c[0] === '#f2f2f2' ? 'color:#111' : ''}"><span class="bi" style="${appBg(app)}">${glyph(app)}</span>${esc(appName(app))}</div><div class="ob">${body}</div>`
@@ -434,7 +444,7 @@ function totalWays() { return D.N.length + Object.keys(D.FIXED).length + Object.
 // ---- 結果（検査の記録紙）
 function reportHTML(R) {
   const u = T(), d = new Date()
-  const tierName = R.tier[lang], com = lang === 'ja' ? R.tier.jc : R.tier.ec
+  const tierName = R.tier[lang], com = lang === 'ja' ? R.tier.jc : lang === 'ko' ? R.tier.kc : R.tier.ec
   const head = `<div class="rh"><b>${u.repH}</b><span>${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}</span></div>`
   const main = `<div class="rm"><div class="rs"><small>${u.lasted}</small><b>${fmtS(R.secs)}</b><i>${u.sec}</i></div><div class="st"><small>${u.judge}</small><b>${esc(tierName)}</b></div></div>`
   const got = `<div class="rg"><small>${u.got}</small><b>${esc(R.got)}</b>${R.sub ? `<span>${esc(R.sub)}</span>` : ''}</div>`
@@ -487,7 +497,7 @@ function drawCard() {
   for (let gx = L; gx < L + PW; gx += 14) { x.strokeStyle = (gx - L) % 70 ? 'rgba(226,92,92,.13)' : 'rgba(226,92,92,.34)'; x.lineWidth = 2; x.beginPath(); x.moveTo(gx, Tp); x.lineTo(gx, Tp + PH); x.stroke() }
   for (let gy = Tp; gy < Tp + PH; gy += 14) { x.strokeStyle = (gy - Tp) % 70 ? 'rgba(226,92,92,.13)' : 'rgba(226,92,92,.34)'; x.lineWidth = 2; x.beginPath(); x.moveTo(L, gy); x.lineTo(L + PW, gy); x.stroke() }
   x.restore()
-  const MIN = '"Zen Old Mincho","Hiragino Mincho ProN",serif', CODE = '"M PLUS 1 Code","Hiragino Sans",monospace', SYS = '"Hiragino Sans",sans-serif'
+  const MIN = '"Zen Old Mincho","Nanum Myeongjo","Hiragino Mincho ProN","AppleMyungjo",serif', CODE = '"M PLUS 1 Code","Hiragino Sans",monospace', SYS = '"Hiragino Sans","Gothic A1","Apple SD Gothic Neo",sans-serif'
   x.fillStyle = '#2a1a1a'; x.font = `900 52px ${MIN}`; x.textBaseline = 'alphabetic'; x.fillText(u.repH, L + 50, Tp + 100)
   x.fillRect(L + 50, Tp + 124, PW - 100, 5)
   x.font = `600 34px ${SYS}`; x.fillStyle = '#6a4a4a'; x.fillText(u.lasted, L + 50, Tp + 200)
@@ -498,7 +508,7 @@ function drawCard() {
   x.strokeStyle = '#c8102e'; x.lineWidth = 8; x.strokeRect(-170, -110, 340, 220); x.lineWidth = 3; x.strokeRect(-156, -96, 312, 192)
   x.fillStyle = '#c8102e'; x.textAlign = 'center'; x.font = `700 28px ${SYS}`; x.fillText(u.judge, 0, -52)
   const tn = R.tier[lang], lines = lang === 'ja' ? (tn.length > 6 ? [tn.slice(0, Math.ceil(tn.length / 2)), tn.slice(Math.ceil(tn.length / 2))] : [tn]) : tn.split(' ').reduce((a, w) => { if (a.length && (a[a.length - 1] + ' ' + w).length <= 13) a[a.length - 1] += ' ' + w; else a.push(w); return a }, [])
-  x.font = `900 ${lang === 'ja' ? 54 : 40}px ${MIN}`; lines.forEach((t, i) => x.fillText(t, 0, 10 + (i - (lines.length - 1) / 2) * 62))
+  x.font = `900 ${lang === 'ja' ? 54 : lang === 'ko' ? 46 : 40}px ${MIN}`; lines.forEach((t, i) => x.fillText(t, 0, 10 + (i - (lines.length - 1) / 2) * 62))
   x.restore(); x.textAlign = 'left'
   // 一番動かしたもの
   x.fillStyle = 'rgba(255,255,255,.9)'; x.fillRect(L + 50, Tp + 450, PW - 100, 230); x.fillStyle = '#c8102e'; x.fillRect(L + 50, Tp + 450, 10, 230)
@@ -509,7 +519,7 @@ function drawCard() {
   // 波形
   waveTo(x, L + 50, Tp + 720, PW - 100, 260, R.secs, false, 5)
   x.fillStyle = '#4a3030'; x.font = `500 32px ${CODE}`; x.fillText(u.ignored(R.ignored), L + 50, Tp + 1040)
-  x.fillStyle = '#7a6a6a'; x.font = `600 30px ${SYS}`; x.fillText(lang === 'ja' ? 'ドーパミン中毒診断  tom3games.com' : 'Dopamine Addiction Test  tom3games.com', L + 50, Tp + PH - 50)
+  x.fillStyle = '#7a6a6a'; x.font = `600 30px ${SYS}`; x.fillText(t3('ドーパミン中毒診断  tom3games.com', 'Dopamine Addiction Test  tom3games.com', '도파민 중독 진단  tom3games.com'), L + 50, Tp + PH - 50)
   return c
 }
 function wrapText(x, s, X, Y, maxW, lh, maxL) {
@@ -521,7 +531,7 @@ function wrapText(x, s, X, Y, maxW, lh, maxL) {
 function postX() {
   const R = G.lost, u = T()
   if (window.TM) TM.share('x')
-  const text = u.share(fmtS(R.secs), R.tier[lang], R.label) + (lang === 'ja' ? ' #ドーパミン中毒診断' : ' #tom3games')
+  const text = u.share(fmtS(R.secs), R.tier[lang], R.label) + t3(' #ドーパミン中毒診断', ' #tom3games', ' #도파민중독진단')
   window.open('https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent('https://tom3games.com/play/dopamine-check/'), '_blank', 'noopener')
 }
 
@@ -538,7 +548,11 @@ phone.addEventListener('contextmenu', e => e.preventDefault())
 $('#bStart').addEventListener('click', () => { Snd.init(); Snd.play('ok', { vol: 0.6 }); startGame() })
 $('#bHow').addEventListener('click', () => { buildHow(); $('#how').hidden = false })
 $('#howClose').addEventListener('click', () => { $('#how').hidden = true })
-$('#bLang').addEventListener('click', () => { lang = lang === 'ja' ? 'en' : 'ja'; try { localStorage.setItem('dc_lang', lang) } catch (e) {} buildTitle(); buildHow(); if (G.scene === 'end') renderReport() })
+// 言語: ボタンで3つの一覧を開いて選ぶ。外を押すと閉じ、その1回は下に通さない
+const langMenu = open => { $('#langMenu').hidden = !open; $('#bLang').setAttribute('aria-expanded', String(open)) }
+$('#bLang').addEventListener('click', e => { e.stopPropagation(); langMenu($('#langMenu').hidden) })
+document.querySelectorAll('#langMenu [data-l]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); lang = b.dataset.l; try { localStorage.setItem('dc_lang', lang) } catch (e) {} langMenu(false); buildTitle(); buildHow(); if (G.scene === 'end') renderReport() }))
+document.addEventListener('click', e => { if ($('#langMenu').hidden || e.target.closest('#langMenu,#bLang')) return; langMenu(false); e.preventDefault(); e.stopPropagation() }, true)
 $('#bMute').addEventListener('click', () => { Snd.init(); toggleMute() })
 $('#bAgain').addEventListener('click', () => { Snd.play('ok', { vol: 0.6 }); startGame() })
 $('#bPost').addEventListener('click', postX)
