@@ -523,7 +523,7 @@ function drawCard() {
   return c
 }
 function wrapText(x, s, X, Y, maxW, lh, maxL) {
-  const parts = lang === 'ja' ? [...s] : s.split(' ').map((w, i, a) => i < a.length - 1 ? w + ' ' : w)
+  const parts = lang === 'ja' ? [...s] : s.replace(/ /g, ' \u0000').replace(/\u0000$/, '').split('\u0000')
   let line = '', n = 0
   for (const ch of parts) { if (x.measureText(line + ch).width > maxW) { if (n === maxL - 1) { x.fillText(line.replace(/.$/, '...'), X, Y + n * lh); return } x.fillText(line, X, Y + n * lh); n++; line = '' } line += ch }
   x.fillText(line, X, Y + n * lh)
